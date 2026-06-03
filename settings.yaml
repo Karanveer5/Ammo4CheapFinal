@@ -1,0 +1,75 @@
+# Global application settings.
+# Everything here is read at startup; change values and restart to apply.
+
+server:
+  # IPv6 loopback. A corporate socket-filter (e.g. Cisco Secure Client) on this
+  # machine blocks IPv4 loopback (127.0.0.1) with Errno 49, but leaves IPv6
+  # loopback (::1) alone. Binding ::1 lets http://localhost:8000 work. Use
+  # "127.0.0.1" instead if you're on a machine without that filter.
+  host: "::1"
+  port: 8000
+
+database:
+  path: "ammo.db"
+
+scheduler:
+  # CONTINUOUS MODE -- the scraper never stops.
+  #
+  # When true, instead of waking each retailer on a fixed clock, a single worker
+  # walks the retailer list ONE SITE AT A TIME, forever: scrape a site, wait
+  # `continuous_gap_seconds`, scrape the next, and when it reaches the end it
+  # loops back to the top. This is what makes the list feel "always updating and
+  # getting better" -- prices and newly-reachable sites are continuously
+  # refreshed -- while staying polite: only one site is ever being hit at a time,
+  # and each domain still obeys the per-domain min_delay throttle in http:.
+  #
+  # This is the SAFE way to "constantly scrape": hammering every site in
+  # parallel every minute gets your IP banned (Bullseye North did this to us in
+  # development). A steady rolling pass does not.
+  continuous: true
+
+  # Seconds to wait between finishing one site and starting the next in
+  # continuous mode. With ~58 sites this gives a full refresh roughly every
+  # (58 * gap + scrape time). 8s is a calm, sustainable pace.
+  continuous_gap_seconds: 8
+
+  # How often to re-scrape EACH retailer in INTERVAL mode (used only when
+  # continuous: false). 20 min is a polite, sustainable value; lower it at your
+  # own risk -- several stores will temporarily block your IP if you hammer them.
+  interval_minutes: 20
+
+  # Run every retailer once immediately on startup so the UI has data on first
+  # load instead of waiting a full interval. (Interval mode only; continuous
+  # mode is always running anyway.)
+  run_on_startup: true
+
+  # Seconds to stagger the first run of each retailer so we don't fire every
+  # scraper at the exact same instant (interval mode only).
+  startup_stagger_seconds: 5
+
+http:
+  # A real, honest User-Agent. We identify ourselves; we are not pretending to
+  # be a person, but we use a browser-like UA because several stores 403 the
+  # default python-requests UA.
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 AmmoPriceCompare/1.0 (+contact: you@example.com)"
+
+  # Respect robots.txt. If a path is disallowed, the scraper is skipped and the
+  # reason is logged + shown in the UI status panel. Set to false to ignore
+  # robots.txt (not recommended).
+  respect_robots: true
+
+  # Minimum delay (seconds) between two requests to the SAME domain. This is the
+  # throttle that keeps us polite and un-banned.
+  min_delay_seconds: 3.0
+
+  # Per-request network timeout (seconds).
+  timeout_seconds: 25
+
+  # Retry policy for transient failures (timeouts, 5xx, connection errors).
+  max_retries: 3
+  backoff_base_seconds: 2.0   # waits backoff_base * 2**attempt between tries
+
+  # Max catalogue pages to walk per category (safety cap against runaway paging).
+  # Bumped to 8 so big catalogues (e.g. Firearms Outlet's bulk-case 5.56/.223
+  # listings) get captured rather than cut off after the first few pages.
+  max_pages_per_category: 8

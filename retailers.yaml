@@ -1,0 +1,226 @@
+# Retailer target list.
+#
+# To ADD a retailer: drop a new scraper file in app/scraping/ (copy an existing
+# one, implement parse_listings), then add a block here pointing `module` at it.
+# See README.md -> "How to add a retailer".
+#
+# Fields:
+#   key        unique id (snake_case), also the python module name in app/scraping/
+#   name       human-readable retailer name shown in the UI
+#   module     python module under app.scraping that defines a Scraper subclass
+#   enabled    set false to skip without deleting
+#   base_url   used to resolve relative links and to check robots.txt
+#   categories list of catalogue/category page URLs to crawl. We extract ALL
+#              ammo products on these pages and classify the calibre ourselves
+#              from the product title, so broad category pages are fine.
+
+retailers:
+  # ---------------------------------------------------------------- WORKING ---
+  - key: firearms_outlet_canada
+    name: "Firearms Outlet Canada"
+    module: firearms_outlet_canada
+    enabled: true
+    base_url: "https://www.firearmsoutletcanada.com"
+    categories:
+      - "https://www.firearmsoutletcanada.com/9mm-luger"
+      - "https://www.firearmsoutletcanada.com/223-remington"
+      - "https://www.firearmsoutletcanada.com/5-56-nato"
+      - "https://www.firearmsoutletcanada.com/22-long-rifle"
+      - "https://www.firearmsoutletcanada.com/12-gauge"
+      - "https://www.firearmsoutletcanada.com/ammo"
+
+  - key: reliable_gun
+    name: "Reliable Gun"
+    module: reliable_gun
+    enabled: true
+    base_url: "https://www.reliablegun.com"
+    categories:
+      - "https://www.reliablegun.com/hand-gun-ammunition"
+      - "https://www.reliablegun.com/rifle-ammunition"
+      - "https://www.reliablegun.com/rimfire-ammunition"
+      - "https://www.reliablegun.com/shotgun-ammunition"
+      - "https://www.reliablegun.com/ammunition"
+
+  - key: bullseye_north
+    name: "Bullseye North"
+    module: bullseye_north
+    enabled: true
+    base_url: "https://www.bullseyenorth.com"
+    categories:
+      - "https://www.bullseyenorth.com/ammunition-centerfire"
+      - "https://www.bullseyenorth.com/ammunition-rimfire"
+      - "https://www.bullseyenorth.com/ammunition-shotgun"
+
+  # ---- WooCommerce stores (generic scraper: module: woocommerce) -------------
+  # These need NO bespoke Python. The generic WooCommerce scraper reads the
+  # store's public JSON Store API and auto-discovers its ammunition categories.
+  # To add another WooCommerce store, copy one of these blocks and change the
+  # key/name/base_url. (Optional `options.category_ids` / `options.category_match`
+  # / `options.include_all` -- see app/scraping/woocommerce.py.)
+
+  - key: marstar
+    name: "Marstar Canada"
+    module: woocommerce
+    enabled: true
+    base_url: "https://marstar.ca"
+
+  - key: gun_shop
+    name: "The Gun Shop (ON)"
+    module: woocommerce
+    enabled: true
+    base_url: "https://gun-shop.ca"
+
+  - key: dante_sports
+    name: "Dante Sports (QC)"
+    module: woocommerce
+    enabled: true
+    base_url: "https://dantesports.com"
+
+  # ----------------------------------------------------------------- STUBS ----
+  # These are scaffolded with a common interface but not yet implemented because
+  # the sites are JS-rendered, behind anti-bot walls, parked, or unreachable.
+  # See each module's TODO and README -> "Which retailers block scraping".
+
+  - key: canada_ammo
+    name: "Canada Ammo"
+    module: canada_ammo
+    enabled: false   # LIVE store on ASP.NET/Kestrel, but returns 404/anti-bot to
+                     # non-browser clients; needs a bespoke module or Playwright.
+    base_url: "https://www.canadaammo.com"
+    categories: []
+
+  # ---- Candidate WooCommerce stores (DISABLED -- enable to try) --------------
+  # Real Canadian ammo retailers that *may* run WooCommerce. Flip enabled: true
+  # to try them. If a site exposes the WooCommerce Store API it just works; if
+  # not, the harness records an "error" status and the rest of the app keeps
+  # running. (These were NOT verified during development -- the build machine's
+  # network blocks IPv4, and these domains are IPv4-only -- so confirm on a
+  # normal connection.)
+  - key: tiger_arms
+    name: "Tiger Arms"
+    module: woocommerce
+    enabled: false
+    base_url: "https://tigerarms.ca"
+
+  - key: north_pro_sports
+    name: "North Pro Sports"
+    module: woocommerce
+    enabled: false
+    base_url: "https://northprosports.com"
+
+  - key: crown_ammo
+    name: "Crown Ammunition"
+    module: woocommerce
+    enabled: false
+    base_url: "https://crownammo.ca"
+
+  - key: select_shooting
+    name: "Select Shooting Supplies"
+    module: woocommerce
+    enabled: false
+    base_url: "https://selectshootingsupplies.com"
+
+  - key: tenda
+    name: "Tenda"
+    module: tenda
+    enabled: false   # behind Sucuri WAF JS challenge
+    base_url: "https://www.gotenda.com"
+    categories: []
+
+  - key: al_flahertys
+    name: "Al Flaherty's"
+    module: al_flahertys
+    enabled: false   # BigCommerce, products loaded via JS widget (needs Playwright)
+    base_url: "https://www.alflahertys.com"
+    categories: []
+
+  - key: wanstalls
+    name: "Wanstalls"
+    module: wanstalls
+    enabled: false   # DNS did not resolve during development
+    base_url: "https://www.wanstalls.com"
+    categories: []
+
+  - key: cabelas_canada
+    name: "Cabela's Canada"
+    module: cabelas_canada
+    enabled: false   # JS-rendered, aggressive bot protection
+    base_url: "https://www.cabelas.ca"
+    categories: []
+
+  - key: bass_pro_canada
+    name: "Bass Pro Canada"
+    module: bass_pro_canada
+    enabled: false   # returns 403 to non-browser clients
+    base_url: "https://www.basspro.com"
+    categories: []
+
+  - key: wholesale_sports
+    name: "Wholesale Sports"
+    module: wholesale_sports
+    enabled: false   # retailer defunct / domain inactive
+    base_url: "https://www.wholesalesports.com"
+    categories: []
+
+  - key: theammosource
+    name: "Theammosource"
+    module: theammosource
+    enabled: false   # TODO: inspect markup and implement
+    base_url: "https://www.theammosource.com"
+    categories: []
+
+  # ---- AUTO-DETECT stores (module: auto) -------------------------------------
+  # The big list of Canadian ammo retailers from ammobin.ca. Each uses the
+  # `auto` scraper: on every run it probes the site -- /products.json (Shopify)
+  # then the WooCommerce Store API -- and delegates to whichever responds. No
+  # bespoke Python and no per-site category config needed.
+  #
+  # These are enabled so the list grows on its own: any site that turns out to
+  # be Shopify or WooCommerce just starts producing listings; the rest fail
+  # gracefully (status "error") and are skipped without affecting the others.
+  # base_url is a best-guess domain -- correct any that 404 and they'll work.
+  #
+  # NOTE: these were NOT individually verified during development (this build
+  # machine's network blocks IPv4 egress, and many of these domains are
+  # IPv4-only). On a normal connection the reachable Shopify/Woo ones populate
+  # automatically; check the status panel to see which resolved.
+  - {key: canadian_gunhub,      name: "Canadian GunHub",            module: auto, enabled: true, base_url: "https://canadiangunhub.com"}
+  - {key: bv_outdoor,           name: "BV Outdoor Essentials",      module: auto, enabled: true, base_url: "https://bvoutdoor.ca"}
+  - {key: tesro,                name: "Tesro Canada",               module: auto, enabled: true, base_url: "https://tesro.ca"}
+  - {key: calgary_shooting,     name: "Calgary Shooting Centre",    module: auto, enabled: true, base_url: "https://calgaryshootingcentre.ca"}
+  - {key: nechako_outdoors,     name: "Nechako Outdoors",           module: auto, enabled: true, base_url: "https://nechakooutdoors.ca"}
+  - {key: backcountry_sports,   name: "Back Country Sports",        module: auto, enabled: true, base_url: "https://backcountrysports.ca"}
+  - {key: triggers_bows,        name: "Triggers & Bows",            module: auto, enabled: true, base_url: "https://triggersandbows.com"}
+  - {key: wanstalls_auto,       name: "Wanstalls",                  module: auto, enabled: true, base_url: "https://www.wanstalls.com"}
+  - {key: soley_outdoors,       name: "Soley Outdoors",             module: auto, enabled: true, base_url: "https://soleyoutdoors.com"}
+  - {key: canada_first_ammo,    name: "Canada First Ammo",          module: auto, enabled: true, base_url: "https://canadafirstammo.ca"}
+  - {key: sylvestre_sporting,   name: "Sylvestre Sporting Goods",   module: auto, enabled: true, base_url: "https://sylvestresports.com"}
+  - {key: lever_arms,           name: "Lever Arms",                 module: auto, enabled: true, base_url: "https://leverarms.com"}
+  - {key: nordic_marksman,      name: "Nordic Marksman",            module: auto, enabled: true, base_url: "https://nordicmarksman.com"}
+  - {key: western_metal,        name: "Western Metal",              module: auto, enabled: true, base_url: "https://store.westernmetal.ca"}
+  - {key: rusty_wood,           name: "Rusty Wood Trading",         module: auto, enabled: true, base_url: "https://rustywood.ca"}
+  - {key: northern_elite,       name: "Northern Elite Firearms",    module: auto, enabled: true, base_url: "https://northernelitefirearms.com"}
+  - {key: crafm,                name: "CRAFM",                      module: auto, enabled: true, base_url: "https://crafm.com"}
+  - {key: wolverine_supplies,   name: "Wolverine Supplies",         module: auto, enabled: true, base_url: "https://wolverinesupplies.com"}
+  - {key: frontier_firearms,    name: "Frontier Firearms",          module: auto, enabled: true, base_url: "https://frontierfirearms.ca"}
+  - {key: the_gun_dealer,       name: "The Gun Dealer",             module: auto, enabled: true, base_url: "https://thegundealer.ca"}
+  - {key: oleys_armoury,        name: "Oley's Armoury",             module: auto, enabled: true, base_url: "https://www.oleysarmoury.com"}
+  - {key: budget_shooter,       name: "Budget Shooter Supply",      module: auto, enabled: true, base_url: "https://budgetshootersupply.ca"}
+  - {key: wild_west,            name: "Wild West Guns",             module: auto, enabled: true, base_url: "https://wildwestguns.ca"}
+  - {key: g4c,                  name: "G4C Gun Store",              module: auto, enabled: true, base_url: "https://g4cgunstore.com"}
+  - {key: nas_outdoors,         name: "N.A.S. Outdoors",            module: auto, enabled: true, base_url: "https://nasoutdoors.ca"}
+  - {key: hirsch_precision,     name: "Hirsch Precision",           module: auto, enabled: true, base_url: "https://hirschprecision.com"}
+  - {key: tillsonburg_gun,      name: "Tillsonburg Gun Shop",       module: auto, enabled: true, base_url: "https://tillsonburggunshop.com"}
+  - {key: jo_brook,             name: "Jo Brook Outdoors",          module: auto, enabled: true, base_url: "https://jobrookoutdoors.com"}
+  - {key: shooting_edge,        name: "The Shooting Edge",          module: auto, enabled: true, base_url: "https://theshootingedge.com"}
+  - {key: londeros_sports,      name: "Londeros Sports",            module: auto, enabled: true, base_url: "https://londerosports.com"}
+  - {key: the_ammo_source,      name: "The Ammo Source",            module: auto, enabled: true, base_url: "https://theammosource.com"}
+  - {key: xmetal_targets,       name: "Xmetal Targets",             module: auto, enabled: true, base_url: "https://xmetaltargets.ca"}
+  - {key: victory_ridge,        name: "Victory Ridge Sports",       module: auto, enabled: true, base_url: "https://victoryridgesports.ca"}
+  - {key: rangeview_sports,     name: "Rangeview Sports",           module: auto, enabled: true, base_url: "https://rangeviewsports.ca"}
+  - {key: mag_dump,             name: "Mag Dump",                   module: auto, enabled: true, base_url: "https://magdump.ca"}
+  - {key: siwash_sports,        name: "Siwash Sports",              module: auto, enabled: true, base_url: "https://siwashsports.com"}
+  - {key: west_coast_hunting,   name: "West Coast Hunting Supplies", module: auto, enabled: true, base_url: "https://westcoasthuntingsupplies.com"}
+  - {key: prophet_river,        name: "Prophet River",              module: auto, enabled: true, base_url: "https://prophetriver.com"}
+  - {key: tradeex,              name: "TradeEx Canada",             module: auto, enabled: true, base_url: "https://tradeexcanada.com"}
+  - {key: durham_outdoors,      name: "Durham Outdoors",            module: auto, enabled: true, base_url: "https://durhamoutdoors.ca"}

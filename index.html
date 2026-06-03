@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canadian Ammo Price Compare</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Canadian Ammo Price Compare</h1>
+      <p class="tagline">Cheapest price per round across Canadian retailers</p>
+    </div>
+    <div class="header-actions">
+      <button id="refresh-btn" title="Trigger an immediate re-scrape">Refresh now</button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="tabs"></nav>
+
+  <main>
+    <section id="priced-section">
+      <div class="section-head">
+        <h2 id="caliber-title">&nbsp;</h2>
+        <a id="ammobin-link" class="ammobin-link hidden" target="_blank" rel="noopener noreferrer">Cross-reference on ammobin.ca &#8599;</a>
+        <input id="filter" type="search" placeholder="Filter by brand, grain, retailer..." />
+      </div>
+      <table id="listings-table">
+        <thead>
+          <tr>
+            <th data-sort="thumb"></th>
+            <th data-sort="price_per_round" class="sortable active">$/round</th>
+            <th data-sort="price" class="sortable">Total</th>
+            <th data-sort="round_count" class="sortable">Rounds</th>
+            <th data-sort="title" class="sortable">Description</th>
+            <th data-sort="retailer_name" class="sortable">Retailer</th>
+            <th data-sort="last_updated" class="sortable">Updated</th>
+            <th>Buy</th>
+          </tr>
+        </thead>
+        <tbody id="listings-body"></tbody>
+      </table>
+      <p id="empty-msg" class="empty hidden">No listings yet for this calibre. Scrapers may still be running &mdash; try Refresh in a moment.</p>
+    </section>
+
+    <section id="unknown-section" class="hidden">
+      <h3>Unknown round count <span class="muted">(could not parse a pack size &mdash; shown separately, not ranked by $/round)</span></h3>
+      <table id="unknown-table">
+        <thead>
+          <tr>
+            <th></th><th>Total price</th><th>Description</th><th>Retailer</th><th>Updated</th><th>Buy</th>
+          </tr>
+        </thead>
+        <tbody id="unknown-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <aside id="status-panel">
+    <h3>Retailer status</h3>
+    <div class="status-meta">
+      <span id="interval-note"></span>
+    </div>
+    <ul id="status-list"></ul>
+  </aside>
+
+  <footer>
+    <p>Prices in CAD. Data scraped from public retailer catalogues for comparison; verify on the retailer's site before buying. Built with FastAPI + APScheduler + SQLite.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
